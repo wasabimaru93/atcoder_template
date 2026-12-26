@@ -1,0 +1,245 @@
+namespace AtCoderTmp2
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+        }
+
+        #region テンプレート
+
+        // 読み込み
+
+        /// <summary>
+        /// 入力値を <see cref="{T}"/>型 で取得します
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <returns></returns>
+        public static T Read<T>()
+        {
+            var read = Console.ReadLine()?.Split() ?? throw new Exception();
+            return Parse<T>(read[0]);
+        }
+
+        /// <summary>
+        /// 入力値を (<see cref="{T1}"/>, <see cref="{T2}"/>) で取得します
+        /// </summary>
+        /// <typeparam name="T1"></typeparam>
+        /// <typeparam name="T2"></typeparam>
+        /// <returns></returns>
+        public static (T1, T2) Read<T1, T2>()
+        {
+            var read = Console.ReadLine()?.Split() ?? throw new Exception();
+            return (Parse<T1>(read[0]), Parse<T2>(read[1]));
+        }
+
+        /// <summary>
+        /// 入力値を (<see cref="{T1}"/>, <see cref="{T2}"/>, <see cref="{T3}"/>) で取得します
+        /// </summary>
+        /// <typeparam name="T1"></typeparam>
+        /// <typeparam name="T2"></typeparam>
+        /// <typeparam name="T3"></typeparam>
+        /// <returns></returns>
+        public static (T1, T2, T3) Read<T1, T2, T3>()
+        {
+            var read = Console.ReadLine()?.Split() ?? throw new Exception();
+            return (Parse<T1>(read[0]), Parse<T2>(read[1]), Parse<T3>(read[2]));
+        }
+
+        /// <summary>
+        /// 入力値を (<see cref="{T1}"/>, <see cref="{T2}"/>, <see cref="{T3}"/>, <see cref="{T4}") で取得します
+        /// </summary>
+        /// <typeparam name="T1"></typeparam>
+        /// <typeparam name="T2"></typeparam>
+        /// <typeparam name="T3"></typeparam>
+        /// <typeparam name="T4"></typeparam>
+        /// <returns></returns>
+        public static (T1, T2, T3, T4) Read<T1, T2, T3, T4>()
+        {
+            var read = Console.ReadLine()?.Split() ?? throw new Exception();
+            return (Parse<T1>(read[0]), Parse<T2>(read[1]), Parse<T3>(read[2]), Parse<T4>(read[3]));
+        }
+
+        /// <summary>
+        /// リスト読み込み
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <returns></returns>
+        /// <exception cref="Exception"></exception>
+        /// <exception cref="NotSupportedException"></exception>
+        public static T[] ReadArray<T>()
+        {
+            var parts = Console.ReadLine()?.Split(' ')
+                ?? throw new Exception();
+
+            var result = new T[parts.Length];
+            var tc = Type.GetTypeCode(typeof(T));
+
+            for (int i = 0; i < parts.Length; i++)
+            {
+                result[i] = tc switch
+                {
+                    TypeCode.Int32 => (T)(object)int.Parse(parts[i]),
+                    TypeCode.Int64 => (T)(object)long.Parse(parts[i]),
+                    TypeCode.Double => (T)(object)double.Parse(parts[i]),
+                    TypeCode.Char => (T)(object)char.Parse(parts[i]),
+                    TypeCode.String => (T)(object)parts[i],
+                    _ => throw new NotSupportedException()
+                };
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// string型 → T型
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="s"></param>
+        /// <returns></returns>
+        /// <exception cref="Exception"></exception>
+        public static T Parse<T>(string s)
+        {
+            return Type.GetTypeCode(typeof(T)) switch
+            {
+                TypeCode.Int32 => (T)(object)int.Parse(s),
+                TypeCode.Int64 => (T)(object)long.Parse(s),
+                TypeCode.Double => (T)(object)double.Parse(s),
+                TypeCode.Char => (T)(object)char.Parse(s),
+                TypeCode.String => (T)(object)s,
+                _ => throw new Exception(),
+            };
+        }
+
+        // 書き込み
+        public static void WriteSpaceJoinList<T>(IEnumerable<T> list) => Console.WriteLine(String.Join(' ', list));
+
+        public static void WriteYesOrNo(bool flag) => Console.WriteLine(flag ? "Yes" : "No");
+
+        #region 演算
+
+        /// <summary>
+        /// 整数aを整数bで割ったあたりを取得します
+        /// </summary>
+        /// <param name="a"></param>
+        /// <param name="b"></param>
+        /// <returns></returns>
+        static int GetMod(int a, int b)
+        {
+            return ((a % b) + b) % b;
+        }
+
+        #endregion // 演算
+
+        #region 累積和
+
+        class SumArray
+        {
+            public int[] OriginalArray { get; init; }
+            public int[] RuisekiArray { get; init; }
+
+            public SumArray(int[] originalArray)
+            {
+                this.OriginalArray = originalArray;
+                this.RuisekiArray = this.GenerateCumulativeSumArray(originalArray);
+            }
+
+            /// <summary>
+            /// 累積和配列を作成します
+            /// </summary>
+            /// <param name="src"></param>
+            /// <returns></returns>
+            private int[] GenerateCumulativeSumArray(int[] src)
+            {
+                var result = new int[src.Length + 1];
+
+                for (var i = 1; i < result.Length; i++)
+                {
+                    result[i] = result[i - 1] + src[i - 1];
+                }
+
+                return result;
+            }
+
+            /// <summary>
+            /// インデックスrからlまでの区間和を求めます
+            /// </summary>
+            /// <param name="r"></param>
+            /// <param name="l"></param>
+            /// <returns></returns>
+            public int GetIntervalSum(int r, int l)
+            {
+                return this.RuisekiArray[l + 1] - this.RuisekiArray[r];
+            }
+        }
+
+        class SumTwoArray
+        {
+            public int[,] OriginalArray { get; init; }
+            public int[,] RuisekiArray { get; init; }
+
+            public SumTwoArray(int[,] originalArray)
+            {
+                this.OriginalArray = originalArray;
+                this.RuisekiArray = this.GenerateCumulativeSumArray(originalArray);
+            }
+
+            /// <summary>
+            /// 累積和二次元配列を作成します
+            /// </summary>
+            /// <param name="src"></param>
+            /// <returns></returns>
+            private int[,] GenerateCumulativeSumArray(int[,] src)
+            {
+                var result = new int[src.GetLength(0) + 1, src.GetLength(1) + 1];
+                var length_h = result.GetLength(0);
+                var length_w = result.GetLength(1);
+
+                // 横方向の累積和
+                for (var i = 1; i < length_h; i++)
+                {
+                    for (var j = 1; j < length_w; j++)
+                    {
+                        result[i, j] = result[i, j - 1] + src[i - 1, j - 1];
+                    }
+                }
+
+                // 縦方向の累積和
+                for (var j = 1; j < length_w; j++)
+                {
+                    for (var i = 1; i < length_h; i++)
+                    {
+                        result[i, j] = result[i - 1, j] + result[i, j];
+                    }
+                }
+
+                return result;
+            }
+
+            /// <summary>
+            /// インデックス[a,b]からインデックス[c,d]までの区間和を求めます
+            /// </summary>
+            /// <param name="r"></param>
+            /// <param name="l"></param>
+            /// <returns></returns>
+            public int GetIntervalSum(int a, int b, int c, int d)
+            {
+                return this.RuisekiArray[c + 1, d + 1] + this.RuisekiArray[a, b] - this.RuisekiArray[a, d + 1] - this.RuisekiArray[c + 1, b];
+            }
+        }
+
+
+
+        #endregion
+
+        static void QueryProcess(int queryCount, Action act)
+        {
+            for (var i = 1; i <= queryCount; i++)
+            {
+                act.Invoke();
+            }
+        }
+
+        #endregion // テンプレート
+    }
+}
