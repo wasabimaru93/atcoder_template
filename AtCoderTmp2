@@ -8,6 +8,9 @@ namespace AtCoderTmp2
 
         #region テンプレート
 
+        // ソースコード公開（リージョン「テンプレート」内）
+        // https://github.com/wasabimaru93/atcoder_template
+
         // 読み込み
 
         /// <summary>
@@ -228,9 +231,7 @@ namespace AtCoderTmp2
             }
         }
 
-
-
-        #endregion
+        #endregion // 累積和
 
         static void QueryProcess(int queryCount, Action act)
         {
